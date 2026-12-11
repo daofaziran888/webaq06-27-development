@@ -2,7 +2,10 @@
   <section class="page intake">
     <header class="page-head">
       <div><h2>报告来件登记</h2><p class="page-desc">查验来件后，将证据补入原报告的复核队列。</p></div>
-      <RouterLink to="/dossier">打开报告证据包</RouterLink>
+      <div class="head-links">
+        <RouterLink class="btn" to="/dossier#field-intake">现场说明接办入口</RouterLink>
+        <RouterLink to="/dossier">打开报告证据包</RouterLink>
+      </div>
     </header>
     <form @submit.prevent="validate">
       <label>来件 JSON <textarea v-model="input" rows="8" cols="60" @input="staged = null" /></label>
@@ -60,7 +63,7 @@ function register() {
     let dossier = readDossier(intake.report)
     for (const item of intake.items) {
       const source = listRows(item.kind).find(row => Number(row.id) === item.source && row['报告编号'] === intake.report)
-      if (!source) throw new Error(`报告 ${intake.report} 缺少来源 ${item.source}。`)
+      if (!source) throw new Error(`报告 ${intake.report} 缺少来源 ${item.source}：若该现场说明暂时没有处置来源，请回到报告证据包使用「现场说明接办」入口。`)
       dossier = addEvidence(dossier, item.kind, source, item.body, item.audience)
     }
     saveDossier(intake.report, dossier)
@@ -74,6 +77,8 @@ function register() {
 
 <style scoped>
 .intake { display: grid; gap: .8rem; }
+.intake .page-head { flex-wrap: wrap; gap: .6rem; }
+.head-links { display: flex; gap: .6rem; align-items: center; }
 .intake label { display: flex; gap: .5rem; align-items: start; margin: .5rem 0; }
 .intake textarea { width: min(42rem, 70vw); }
 .intake .btn { margin-right: .5rem; }

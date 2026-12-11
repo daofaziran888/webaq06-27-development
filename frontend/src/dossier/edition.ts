@@ -19,3 +19,16 @@ export function publicEditionDocument(report: string, edition: Edition): string 
   }
   return '<!doctype html>\n' + output.documentElement.outerHTML
 }
+
+/** 下载某一版的公开独立 HTML：只含该版快照中的实际获准正文。 */
+export function downloadEdition(report: string, edition: Edition, filename?: string): void {
+  const blob = new Blob([publicEditionDocument(report, edition)], { type: 'text/html;charset=utf-8' })
+  const url = URL.createObjectURL(blob)
+  const anchor = document.createElement('a')
+  anchor.href = url
+  anchor.download = filename ?? `公开证据包-第${edition.number}版.html`
+  document.body.appendChild(anchor)
+  anchor.click()
+  anchor.remove()
+  setTimeout(() => URL.revokeObjectURL(url), 0)
+}
